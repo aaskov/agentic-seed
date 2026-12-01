@@ -98,6 +98,14 @@ rm "$project/tests/guardrails/test_extra.sh"
 (cd "$project" && .mise/tasks/agent/start >/dev/null 2>&1) && fail "agent:start runs without an issue."
 (cd "$project" && .mise/tasks/agent/finish 999999 >"$tmp/finish.log" 2>&1) && fail "agent:finish runs for a clone that does not exist."
 grep -q "demo-app-agent-999999 does not exist" "$tmp/finish.log" || fail "agent:finish did not report the missing clone."
+# In an agent clone, both tasks stop and name the main checkout.
+cp -R "$project" "$tmp/demo-app-agent-5"
+for task in start finish; do
+  (cd "$tmp/demo-app-agent-5" && .mise/tasks/agent/$task 6 >"$tmp/$task-clone.log" 2>&1) &&
+    fail "agent:$task runs in an agent clone."
+  grep -q "is an agent clone. Run this from the main checkout $(cd "$tmp" && pwd -P)/demo-app." "$tmp/$task-clone.log" ||
+    fail "agent:$task did not name the main checkout."
+done
 
 # Agents use the Claude default model. AGENT_MODEL overrides it (docs/adr/0006).
 grep -q 'model="${AGENT_MODEL:-}"' "$project/.mise/tasks/agent/start" ||
