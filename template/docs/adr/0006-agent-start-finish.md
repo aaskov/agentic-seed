@@ -21,6 +21,9 @@ used these tasks for two features (auth and planets) before they moved here.
 - **`mise run agent:finish <issue>`** (host): it refuses if the clone has
   uncommitted changes, or commits that are not in a PR. Otherwise it removes
   the containers (with a compose project, also its volumes), then the clone.
+- **Both tasks run from the main checkout only.** In a folder whose name
+  ends with `-agent-<number>`, they stop with an error and name the main
+  checkout. Else the clone path gets a second `-agent-<issue>`.
 - **No `/login` in each container:** `claude setup-token` makes a long-lived
   token on the host, in `~/.config/claude-agent/oauth-token`. The container
   mounts the folder read-only. `.devcontainer/claude-auth.sh` puts a wrapper

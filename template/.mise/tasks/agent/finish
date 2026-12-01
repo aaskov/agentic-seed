@@ -5,6 +5,12 @@ set -euo pipefail
 
 issue="${1:?Usage: mise run agent:finish <issue>}"
 main="$(git rev-parse --show-toplevel)"
+# Run from the main checkout. In an agent clone, the clone path gets a
+# second -agent-<issue> (docs/adr/0006).
+if [[ "$(basename "$main")" =~ -agent-[0-9]+$ ]]; then
+  echo "agent:finish: $main is an agent clone. Run this from the main checkout ${main%-agent-*}." >&2
+  exit 1
+fi
 dir="$(dirname "$main")/$(basename "$main")-agent-$issue"
 [ -d "$dir" ] || { echo "agent:finish: $dir does not exist." >&2; exit 1; }
 repo="$(gh repo view --json nameWithOwner --jq .nameWithOwner)"
